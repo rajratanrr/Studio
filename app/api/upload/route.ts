@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
 import { v4 as uuidv4 } from 'uuid';
-
-// Store uploads in a local directory for MVP
-// In Phase 2, this would be S3/Cloud Storage
-const UPLOAD_DIR = join(process.cwd(), 'public', 'uploads');
 
 export async function POST(request: NextRequest) {
   try {
@@ -37,22 +31,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate unique filename
-    const ext = file.name.split('.').pop() || 'png';
-    const uniqueId = uuidv4();
-    const filename = `${uniqueId}.${ext}`;
-
-    // Ensure upload directory exists
-    await mkdir(UPLOAD_DIR, { recursive: true });
-
-    // Write file
+    // Convert file to Base64 data URI
+    // This works 100% reliably in cloud/serverless environments like Vercel
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    const filepath = join(UPLOAD_DIR, filename);
-    await writeFile(filepath, buffer);
-
-    // Return the preview URL (served from /public/uploads/)
-    const previewUrl = `/uploads/${filename}`;
+    const mimeType = file.type || 'image/png';
+    const base64Data = buffer.toString('base64');
+    const previewUrl = `data:${mimeType};base64,${base64Data}`;
+    const uniqueId = uuidv4();
 
     return NextResponse.json({
       success: true,

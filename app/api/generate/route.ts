@@ -56,14 +56,15 @@ export async function POST(request: NextRequest) {
       ageRangeId || 'mid'
     );
 
-    // Construct the full garment URL for the API
-    // In development, we need the full URL (not just the path)
-    const origin = request.headers.get('origin') || request.headers.get('host') || 'http://localhost:3000';
-    const protocol = origin.startsWith('http') ? '' : 'http://';
-    const fullGarmentUrl = `${protocol}${origin}${garmentPreviewUrl}`;
+    // If it's already a data URI or external URL, pass it directly
+    let fullGarmentUrl = garmentPreviewUrl;
+    if (!garmentPreviewUrl.startsWith('data:') && !garmentPreviewUrl.startsWith('http')) {
+      const origin = request.headers.get('origin') || request.headers.get('host') || 'http://localhost:3000';
+      const protocol = origin.startsWith('http') ? '' : 'http://';
+      fullGarmentUrl = `${protocol}${origin}${garmentPreviewUrl}`;
+    }
 
-    // Process poses sequentially (as per requirements) in the background
-    // Don't await this — return the job ID immediately so the frontend can poll
+    // Process poses sequentially in the background
     processJobInBackground(job.id, fullGarmentUrl, modelPrompt, poseInfos);
 
     return NextResponse.json({
