@@ -43,3 +43,6 @@ next-env.d.ts
 # uploaded garments
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# claude code (keep shared launch config, ignore machine-local settings)
+.claude/settings.local.json
