@@ -45,10 +45,20 @@ export interface FashnStatusResponse {
  * Takes a garment product image and generates a model wearing it.
  */
 export async function submitProductToModel(params: {
-  productImageUrl: string;
+  /** Optional: when omitted, the look is generated purely from the prompt. */
+  productImageUrl?: string;
   prompt: string;
   outputFormat?: 'png' | 'jpeg';
 }): Promise<FashnRunResponse> {
+  const inputs: Record<string, unknown> = {
+    prompt: params.prompt,
+    output_format: params.outputFormat || 'png',
+    return_base64: false,
+  };
+  if (params.productImageUrl) {
+    inputs.product_image = params.productImageUrl;
+  }
+
   const response = await fetch(`${FASHN_API_BASE}/v1/run`, {
     method: 'POST',
     headers: {
@@ -57,12 +67,7 @@ export async function submitProductToModel(params: {
     },
     body: JSON.stringify({
       model_name: 'product-to-model',
-      inputs: {
-        product_image: params.productImageUrl,
-        prompt: params.prompt,
-        output_format: params.outputFormat || 'png',
-        return_base64: false,
-      },
+      inputs,
     }),
   });
 

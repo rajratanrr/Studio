@@ -23,6 +23,10 @@ export interface Job {
   skinToneId: string;
   bodyTypeId: string;
   ageRangeId: string;
+  /** 'model' = dress a saved model's photos (try-on); 'generate' = product-to-model */
+  mode: 'model' | 'generate';
+  /** Name of the saved model used (model mode), for display */
+  modelName?: string;
   poses: PoseResult[];
   createdAt: number;
   updatedAt: number;
@@ -49,9 +53,11 @@ if (typeof setInterval !== 'undefined') {
 export function createJob(params: {
   garmentFileName: string;
   garmentPreviewUrl: string;
-  skinToneId: string;
-  bodyTypeId: string;
-  ageRangeId: string;
+  skinToneId?: string;
+  bodyTypeId?: string;
+  ageRangeId?: string;
+  mode?: 'model' | 'generate';
+  modelName?: string;
   poseIds: { id: string; label: string }[];
 }): Job {
   const id = uuidv4();
@@ -61,9 +67,11 @@ export function createJob(params: {
     id,
     garmentFileName: params.garmentFileName,
     garmentPreviewUrl: params.garmentPreviewUrl,
-    skinToneId: params.skinToneId,
-    bodyTypeId: params.bodyTypeId,
-    ageRangeId: params.ageRangeId,
+    skinToneId: params.skinToneId ?? '',
+    bodyTypeId: params.bodyTypeId ?? '',
+    ageRangeId: params.ageRangeId ?? '',
+    mode: params.mode ?? 'generate',
+    modelName: params.modelName,
     poses: params.poseIds.map(p => ({
       poseId: p.id,
       poseLabel: p.label,

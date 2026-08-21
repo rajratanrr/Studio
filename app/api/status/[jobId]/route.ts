@@ -26,6 +26,8 @@ export async function GET(
         skinToneId: job.skinToneId,
         bodyTypeId: job.bodyTypeId,
         ageRangeId: job.ageRangeId,
+        mode: job.mode,
+        modelName: job.modelName,
         poses: job.poses.map(p => ({
           poseId: p.poseId,
           poseLabel: p.poseLabel,
